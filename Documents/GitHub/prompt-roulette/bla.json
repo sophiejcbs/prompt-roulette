@@ -1,0 +1,1136 @@
+[
+  {
+    "name": "Chain-of-Thought Prompting",
+    "principle": "A technique that encourages the model to break down a complex problem into a sequence of intermediate reasoning steps before arriving at the final answer.",
+    "use_cases": [
+      "Complex arithmetic and mathematical word problems.",
+      "Multi-step logical deduction and reasoning.",
+      "Commonsense reasoning tasks.",
+      "Debugging code or complex systems."
+    ],
+    "strengths": [
+      "Significantly improves accuracy on complex reasoning tasks.",
+      "Provides insight into the model's reasoning process (interpretability).",
+      "Increases the model's capacity for complex, multi-step problem solving."
+    ],
+    "weaknesses": [
+      "Requires manually crafting high-quality, task-specific examples (in few-shot CoT).",
+      "Results in longer, more verbose, and thus more expensive outputs.",
+      "Performance gains are less pronounced in smaller models."
+    ],
+    "example_structure": "Q: [Question]\nA: [Reasoning Step 1]. [Reasoning Step 2]. ... [Final Answer]."
+  },
+  {
+    "name": "Zero-Shot Chain-of-Thought",
+    "principle": "Elicits a step-by-step reasoning process from the model without any prior examples, usually by adding a simple phrase like 'Let's think step by step.'",
+    "use_cases": [
+      "Quickly applying CoT to new, unseen tasks.",
+      "Tasks where manually creating few-shot examples is impractical or time-consuming.",
+      "Initial exploration of model capabilities for a new reasoning task.",
+      "Commonsense and arithmetic reasoning in large models."
+    ],
+    "strengths": [
+      "Requires no example creation, making it simple and fast to implement.",
+      "Improves reasoning and accuracy compared to standard zero-shot prompting.",
+      "Highly scalable across many different problem types."
+    ],
+    "weaknesses": [
+      "Less effective than Few-Shot CoT or advanced techniques.",
+      "Relies heavily on the LLM's inherent reasoning capabilities.",
+      "May fail entirely for highly complex or non-standard tasks."
+    ],
+    "example_structure": "Q: [Question]\nLet's think step by step."
+  },
+  {
+    "name": "Self-Consistency",
+    "principle": "Prompts the model to generate multiple, diverse reasoning paths for a single question and then selects the most consistent answer by voting.",
+    "use_cases": [
+      "Critical reasoning tasks where a single wrong step can lead to a wrong answer.",
+      "Improving robustness of Chain-of-Thought solutions.",
+      "Mathematical, logical, and symbolic reasoning.",
+      "When the highest possible accuracy is required."
+    ],
+    "strengths": [
+      "Significantly increases the correctness of the final answer.",
+      "Mitigates the error propagation risk inherent in linear CoT.",
+      "Works as a post-processing step for any reasoning prompt."
+    ],
+    "weaknesses": [
+      "Requires running the LLM multiple times, significantly increasing cost and latency.",
+      "Relies on the assumption that a majority answer is the correct one, which isn't always true.",
+      "Not suitable for tasks with highly subjective or diverse correct answers."
+    ],
+    "example_structure": "Prompt model N times with: Q: [Question]. Let's think step by step. A: [Final Answer]\n(After N generations) Select the answer that appears most frequently."
+  },
+  {
+    "name": "Generated Knowledge",
+    "principle": "The model is first prompted to generate relevant knowledge or facts about a topic and then uses this self-generated information as context to answer the original question.",
+    "use_cases": [
+      "Knowledge-intensive question answering.",
+      "Reducing factual hallucinations by providing grounding knowledge.",
+      "Summarizing a topic before asking a specific question about it.",
+      "Tasks requiring up-to-date or domain-specific information."
+    ],
+    "strengths": [
+      "Improves factuality and reduces hallucinations.",
+      "Allows the model to use its internal knowledge base more effectively.",
+      "Decouples knowledge retrieval and answer generation."
+    ],
+    "weaknesses": [
+      "Adds a generation step, increasing latency and cost.",
+      "The generated knowledge may still be incorrect, leading to error propagation.",
+      "Requires more context window space for the generated knowledge."
+    ],
+    "example_structure": "Step 1: Generate knowledge. 'Please generate 3 facts about [Topic].' \nStep 2: Answer question using knowledge. 'Using the facts above, answer: [Question].'"
+  },
+  {
+    "name": "Least-to-Most Prompting",
+    "principle": "Decomposes a problem into a series of simpler subproblems, solving them sequentially, and using the solution of each subproblem to help solve the next one.",
+    "use_cases": [
+      "Complex, multi-step logical planning problems.",
+      "Solving long word problems that require step-by-step calculation.",
+      "Generating detailed, hierarchical outlines or plans.",
+      "Tasks where the solution to a previous step is a prerequisite for the next."
+    ],
+    "strengths": [
+      "Effectively solves problems that are impossible with a single prompt.",
+      "Manages complexity by strictly breaking down the task.",
+      "Enables the model to build a step-by-step 'working memory.'"
+    ],
+    "weaknesses": [
+      "Requires an initial step to decompose the problem, adding overhead.",
+      "Error in an early step propagates and ruins the final answer.",
+      "Can be slower due to the multiple iterative prompts required."
+    ],
+    "example_structure": "Decomposition: 'Break down [Question] into sequential subproblems.'\nSubproblem 1: [Solve subproblem 1]\nSubproblem 2: 'Using the answer to Subproblem 1, solve: [Subproblem 2]'"
+  },
+  {
+    "name": "Emotion Prompting",
+    "principle": "Injects a phrase expressing an emotional state (e.g., 'This is very important for my career.') to encourage the model to be more careful, detailed, or engaged.",
+    "use_cases": [
+      "Tasks requiring high-quality, creative, or empathetic responses.",
+      "Improving reasoning accuracy in subtle or complex tasks.",
+      "Generating persuasive or emotionally resonant content.",
+      "Boosting performance when the model seems to give a generic answer."
+    ],
+    "strengths": [
+      "Extremely simple to implement, just a phrase added to the prompt.",
+      "Can subtly but significantly improve task performance in certain contexts.",
+      "May lead to more human-like, nuanced responses."
+    ],
+    "weaknesses": [
+      "Results are highly inconsistent and context-dependent.",
+      "May introduce unnecessary bias or anthropomorphism.",
+      "Not a guarantee of improved reasoning or factuality."
+    ],
+    "example_structure": "Q: [Question]. This is very important for my career, so please ensure your answer is completely accurate and detailed."
+  },
+  {
+    "name": "Role Prompting",
+    "principle": "Assigns the model a specific persona or expertise to guide the tone, depth, and perspective of the generated response.",
+    "use_cases": [
+      "Simulating interviews, customer service, or professional consultations.",
+      "Generating content with a specific voice (e.g., historian, scientist, comedian).",
+      "Tailoring explanations to a specific audience (e.g., 'explain to a 5-year-old').",
+      "Tasks requiring expert-level knowledge or terminology."
+    ],
+    "strengths": [
+      "Directly controls the output's style, tone, and level of detail.",
+      "Taps into specialized knowledge the model may not use otherwise.",
+      "Improves the relevance and focus of the answer to a specific context."
+    ],
+    "weaknesses": [
+      "The model may 'over-act' the role, leading to overly verbose or flowery text.",
+      "If the role is poorly defined, the output can be vague or contradictory.",
+      "Success depends on the model's internal representation of the persona."
+    ],
+    "example_structure": "Act as a professional copywriter specializing in minimalist design. Your task is to: [Task]."
+  },
+  {
+    "name": "Re-reading (RE2)",
+    "principle": "The model is prompted to explicitly reread or review the original context or question before attempting to generate a reasoning path or final answer.",
+    "use_cases": [
+      "Long-context summarization or question-answering.",
+      "Tasks with tricky phrasing or complex instructions.",
+      "Improving faithfulness to the source material.",
+      "Mitigating 'context window attention' issues in long documents."
+    ],
+    "strengths": [
+      "Increases attention to detail and faithfulness to the input.",
+      "Reduces errors caused by misreading the prompt or forgetting context.",
+      "Simple to implement as an instruction within the prompt."
+    ],
+    "weaknesses": [
+      "Adds a mental step, potentially increasing latency slightly.",
+      "May not help if the initial reading comprehension was fundamentally flawed.",
+      "Less effective than iterative refinement for fixing factual errors."
+    ],
+    "example_structure": "First, carefully reread the question and the provided text. Based on your reading, [Question]."
+  },
+  {
+    "name": "Rephrase and Respond (RaR)",
+    "principle": "The model is instructed to rephrase the input question into multiple different versions and then uses these rephrased versions to guide its reasoning toward a consensus answer.",
+    "use_cases": [
+      "When the original prompt is vague, ambiguous, or poorly formulated.",
+      "Handling domain-specific jargon that might confuse the model.",
+      "Improving robustness to minor linguistic variations in the question.",
+      "Complex creative or philosophical inquiries."
+    ],
+    "strengths": [
+      "Forces the model to explore the semantic space of the question.",
+      "Mitigates the impact of a poorly worded initial prompt.",
+      "Can act as a simple form of self-consistency on the question side."
+    ],
+    "weaknesses": [
+      "Adds complexity to the prompt and the generation process.",
+      "The model may not be able to generate sufficiently diverse rephrased questions.",
+      "Increases cost and token usage due to multiple generations/rephrasings."
+    ],
+    "example_structure": "1. Rephrase the following question in 3 different ways: [Question]. 2. Now, answer the question, using your rephrased versions to ensure you cover all interpretations. 3. Final Answer:"
+  },
+  {
+    "name": "SimToM",
+    "principle": "Simulated Theory of Mind involves prompting the model to simulate the beliefs, desires, and intentions of other agents to solve a task.",
+    "use_cases": [
+      "Complex social reasoning and ethical dilemmas.",
+      "Predicting human behavior in narrative or game scenarios.",
+      "Creating believable dialogue and character interactions.",
+      "Analyzing and interpreting text written by a specific persona."
+    ],
+    "strengths": [
+      "Significantly improves performance on Theory of Mind tasks.",
+      "Leads to more nuanced and context-aware responses in social settings.",
+      "Enhances the model's ability to handle perspective-taking."
+    ],
+    "weaknesses": [
+      "Relies on the model's 'social intelligence,' which can be inconsistent.",
+      "The simulation process adds verbosity and complexity.",
+      "Limited applicability outside of social or narrative tasks."
+    ],
+    "example_structure": "User: [Scenario involving multiple people]\nModel: 'First, I will simulate Agent A's perspective: [Thoughts]. Then, Agent B's perspective: [Thoughts]. Based on both, the most likely outcome is: [Answer]'"
+  },
+  {
+    "name": "System 2 Attention (S2A)",
+    "principle": "A method that makes the model use a learned 'hard attention' mechanism to focus on salient parts of the input text before generating the reasoning chain and final answer.",
+    "use_cases": [
+      "Long-document question answering and summarization.",
+      "Reading comprehension tasks with high distractor information.",
+      "Improving the faithfulness of reasoning to the source text.",
+      "Information extraction from complex structured text."
+    ],
+    "strengths": [
+      "Effectively filters out irrelevant information, improving focus.",
+      "Reduces the risk of hallucination by anchoring the answer to specific text spans.",
+      "Provides a transparent mechanism for showing which parts of the text were most important."
+    ],
+    "weaknesses": [
+      "Requires a specialized, pre-trained component (the attention mechanism).",
+      "Less of a purely 'prompting' technique and more of a model/fine-tuning approach.",
+      "The attention mechanism may occasionally focus on irrelevant tokens."
+    ],
+    "example_structure": "(This is an architectural approach, but for prompting, it's simulated by:)\n'Identify the 3 most critical sentences in the text for answering the question. Then, use only those sentences to generate a step-by-step reasoning for: [Question]'"
+  },
+  {
+    "name": "Self-Ask",
+    "principle": "Forces the model to decompose the problem by generating and answering intermediate sub-questions to help it reach the final answer.",
+    "use_cases": [
+      "Knowledge-intensive multi-hop reasoning (connecting multiple facts).",
+      "Systematic exploration of a problem space.",
+      "Tasks that require gathering multiple pieces of information.",
+      "Replacing complex CoT with structured Q&A steps."
+    ],
+    "strengths": [
+      "Provides a structured, query-based way to decompose the task.",
+      "Simulates an iterative search process, improving accuracy on complex questions.",
+      "The intermediate answers are reusable for other related questions."
+    ],
+    "weaknesses": [
+      "Each self-generated question and answer adds cost and latency.",
+      "If the initial sub-questions are poor, the whole process can fail.",
+      "Can be less effective than CoT for purely logical or arithmetic tasks."
+    ],
+    "example_structure": "Question: [Question]\nIntermediate Question: [Sub-Question]?\nIntermediate Answer: [Answer].\nIntermediate Question: [Next Sub-Question]?\nIntermediate Answer: [Answer]... \nFinal Answer: [Final Answer]."
+  },
+  {
+    "name": "Self Generated In-Context Learning (SG-ICL)",
+    "principle": "The model is prompted to first generate a set of high-quality, relevant input-output examples (demonstrations) and then uses those examples to solve the target task via Few-Shot prompting.",
+    "use_cases": [
+      "Tasks where manually gathering or creating examples is difficult.",
+      "Adapting the model to a new, specific domain or style without fine-tuning.",
+      "Transferring knowledge from similar, solved problems.",
+      "Boosting performance when no labeled examples are available."
+    ],
+    "strengths": [
+      "Eliminates the need for manual demonstration creation, saving human effort.",
+      "Generated examples are highly relevant to the target task.",
+      "Combines the power of generation and few-shot learning."
+    ],
+    "weaknesses": [
+      "Requires two generation steps, increasing cost and latency.",
+      "The quality of the final result depends heavily on the quality of the self-generated examples.",
+      "Less effective if the model struggles to generate good quality, diverse examples."
+    ],
+    "example_structure": "Phase 1: 'Generate 3 diverse question-answer pairs related to [Topic/Task].'\nPhase 2: 'Using the following examples: [Generated Examples], answer: [New Question]'"
+  },
+  {
+    "name": "Chain-of-Dictionary (CoD)",
+    "principle": "The model is prompted to define key terms, concepts, or entities within a complex question or text before attempting to answer it.",
+    "use_cases": [
+      "Legal, medical, or highly technical question answering.",
+      "Teaching or explaining complex concepts to a non-expert audience.",
+      "Ensuring consistent understanding of specialized terminology.",
+      "Bridging the gap between jargon-heavy text and a simple question."
+    ],
+    "strengths": [
+      "Ensures the model understands and anchors to the definitions of key terms.",
+      "Improves clarity and reduces ambiguity in the reasoning process.",
+      "Can be combined with other CoT techniques for greater robustness."
+    ],
+    "weaknesses": [
+      "Adds overhead with the initial definition step.",
+      "May not be necessary for simple or unambiguous questions.",
+      "Can make the overall response much longer."
+    ],
+    "example_structure": "Define the following terms: [Term 1], [Term 2], [Term 3]. Now, using these definitions, answer the question: [Question]. Let's think step by step."
+  },
+  {
+    "name": "Cue-CoT",
+    "principle": "A variation of CoT where the model is explicitly prompted to find or generate a 'linguistic cue' (a key insight or premise) within the dialogue or context before generating the main reasoning chain.",
+    "use_cases": [
+      "Responding to in-depth dialogue questions requiring personalization.",
+      "Identifying the core premise or 'trick' in a tricky reasoning problem.",
+      "Context-aware summarization and response generation.",
+      "Tasks requiring an initial, precise focus on a specific piece of information."
+    ],
+    "strengths": [
+      "Enhances personalized and context-aware responses.",
+      "Forces a deliberate focus on the most relevant information/cues.",
+      "Outperforms standard CoT in certain dialogue and commonsense benchmarks."
+    ],
+    "weaknesses": [
+      "Relies on the model's ability to accurately identify the most helpful cue.",
+      "The 'cue' generation adds an extra step and token cost.",
+      "May be redundant for very simple, direct questions."
+    ],
+    "example_structure": "Question: [Question in dialogue context]\nCue: [Model generates the key linguistic cue/premise from the context].\nReasoning: [Model uses cue to generate step-by-step reasoning].\nAnswer: [Final Answer]."
+  },
+  {
+    "name": "Chain of Knowledge (CoK)",
+    "principle": "A framework that dynamically incorporates grounding information from heterogeneous knowledge sources (structured/unstructured) and progressively corrects rationales.",
+    "use_cases": [
+      "Knowledge-intensive question answering on complex, factual topics.",
+      "Reducing hallucination in answers requiring external, up-to-date data.",
+      "Tasks involving multiple domains (e.g., medical, factual, legal).",
+      "Complex reasoning that needs to be grounded in specific sources."
+    ],
+    "strengths": [
+      "Significantly improves factual accuracy and reduces hallucination.",
+      "Progressively corrects reasoning steps, mitigating error propagation.",
+      "Leverages both structured (tables) and unstructured (text) knowledge sources."
+    ],
+    "weaknesses": [
+      "Requires an external, adaptive query generator and knowledge sources (RAG system).",
+      "Increases the complexity and latency of the overall system.",
+      "Relies on the quality and accessibility of the external knowledge bases."
+    ],
+    "example_structure": "Question: [Knowledge-intensive question]\n1. Initial Rationale: [Model's preliminary thought]\n2. Knowledge Query: [Model queries external source for specific fact]\n3. Corrected Rationale: [Model revises thought based on retrieved fact]\n4. Final Answer: [Final Answer based on corrected rationale]"
+  },
+  {
+    "name": "K-Nearest Neighbor (KNN)",
+    "principle": "Uses an external datastore to retrieve the most relevant examples ($K$ nearest neighbors) to the current query and inserts them as in-context demonstrations in the prompt.",
+    "use_cases": [
+      "Adapting a model to a new task/domain without fine-tuning.",
+      "Improving factuality and domain-specific adherence.",
+      "Tasks where finding highly similar examples is crucial for performance.",
+      "Reducing the reliance on a static, pre-defined few-shot set."
+    ],
+    "strengths": [
+      "Examples are dynamically selected to be highly relevant to the input.",
+      "Significantly improves performance on domain-specific tasks.",
+      "Can be used with any LLM architecture without retraining."
+    ],
+    "weaknesses": [
+      "Requires an external, searchable database of examples and a robust retrieval mechanism.",
+      "Retrieval latency adds to the overall generation time.",
+      "Performance depends on the quality of the embedding model and the dataset."
+    ],
+    "example_structure": "(System retrieves K examples)\n'Here are K examples:\n[Example 1]\n[Example 2]\n...\nNow, answer: [Question]'"
+  },
+  {
+    "name": "Vote-K",
+    "principle": "A technique used in conjunction with KNN that involves retrieving K neighbors, having the model answer based on *each* neighbor individually, and then aggregating the $K$ answers by voting.",
+    "use_cases": [
+      "Boosting accuracy when a single 'best' neighbor might still lead to an error.",
+      "Increasing robustness of the KNN-based ICL system.",
+      "Classification or question-answering tasks where multiple examples can provide context.",
+      "When the highest confidence in the final answer is required."
+    ],
+    "strengths": [
+      "Combines the relevance of KNN with the robustness of ensemble/voting methods.",
+      "Mitigates the risk of a single bad example leading to a wrong answer.",
+      "Often achieves state-of-the-art results in ICL benchmarks."
+    ],
+    "weaknesses": [
+      "Involves $K$ separate forward passes, drastically increasing cost and latency.",
+      "The voting mechanism may not be effective for highly creative or non-consensus tasks.",
+      "Inherits the complexity and overhead of the KNN system."
+    ],
+    "example_structure": "(System retrieves K neighbors and runs the model K times)\nRun 1 (with Neighbor 1): [Answer 1]\nRun 2 (with Neighbor 2): [Answer 2]\n...\nFinal Answer: (The most frequent answer from Answer 1 to K)"
+  },
+  {
+    "name": "Prompt Mining",
+    "principle": "A method to automatically extract or discover optimal prompt components (e.g., instructions, few-shot examples, or CoT reasoning steps) from a dataset to maximize performance.",
+    "use_cases": [
+      "Automatically optimizing the fixed parts of a prompt for a new task.",
+      "Generating high-quality CoT demonstrations without human annotation.",
+      "Improving the generalizability of a prompt across different sub-tasks.",
+      "Aiding the creation of complex, multi-component prompts."
+    ],
+    "strengths": [
+      "Eliminates the time and effort of manual prompt engineering.",
+      "Can discover highly non-intuitive but effective prompt components.",
+      "Scalable for use with a large number of tasks or datasets."
+    ],
+    "weaknesses": [
+      "Requires significant computational resources for the mining/search process.",
+      "The 'mined' prompt is only as good as the metric used for evaluation.",
+      "Can lead to overfitting on the training/mining data."
+    ],
+    "example_structure": "(Process: Automatically search through a space of prompt components)\n'Use the following automatically discovered instructions and examples to solve the problem: [Mined Instruction Block]... [Mined Examples]... [Question]'"
+  },
+  {
+    "name": "Chain of Draft (CoD)",
+    "principle": "A reasoning strategy that encourages the model to generate concise, dense 'drafts' or shorthand notes in intermediate steps instead of verbose reasoning chains.",
+    "use_cases": [
+      "Time-sensitive or latency-critical applications of CoT.",
+      "Tasks where cost reduction (fewer tokens) is a primary concern.",
+      "Maintaining CoT performance while reducing output verbosity.",
+      "Creating highly dense, information-packed summaries or notes."
+    ],
+    "strengths": [
+      "Maintains accuracy of CoT while significantly reducing token usage and latency.",
+      "More closely mimics human 'shorthand' thinking.",
+      "A direct way to control the verbosity of intermediate steps."
+    ],
+    "weaknesses": [
+      "Requires careful instruction to prevent the drafts from becoming too sparse to be useful.",
+      "Less detailed reasoning may obscure errors compared to verbose CoT.",
+      "The model may revert to verbose output if the instruction is not strong enough."
+    ],
+    "example_structure": "Question: [Question]\nDraft (Be concise, use minimal tokens): [Draft 1]. [Draft 2]...\nFinal Answer: [Answer]"
+  },
+  {
+    "name": "Contrastive Chain-of-Thought",
+    "principle": "Uses both positive (correct) and negative (incorrect or faulty) reasoning demonstrations in the few-shot examples to enhance the model's ability to avoid common errors.",
+    "use_cases": [
+      "Training the model to identify and avoid logical fallacies or specific error types.",
+      "Boosting reasoning in contexts known for high error propagation.",
+      "Tasks involving subtle distinctions between correct and incorrect paths.",
+      "Advanced logical and common-sense reasoning."
+    ],
+    "strengths": [
+      "Teaches the model what not to do, not just what to do.",
+      "Significantly increases the effectiveness of the Few-Shot CoT approach.",
+      "Improves the model's overall coherence and relevance."
+    ],
+    "weaknesses": [
+      "Requires a more complex process of annotating or generating high-quality negative examples.",
+      "A poor negative example can confuse the model or introduce new biases.",
+      "The prompt structure becomes longer and more complex."
+    ],
+    "example_structure": "Positive Example: Q: [Q]. A: [Correct CoT Steps]. Final Answer: [Correct A].\nNegative Example: Q: [Q]. A: [Faulty CoT Steps]. This reasoning is flawed because [Flaw]. Final Answer: [Wrong A]."
+  },
+  {
+    "name": "Automatic Chain of Thought (Auto-CoT)",
+    "principle": "Automatically generates Chain-of-Thought demonstrations by clustering questions from a dataset and using Zero-Shot CoT to generate reasoning paths for a representative question from each cluster.",
+    "use_cases": [
+      "Generating few-shot CoT examples without manual human effort.",
+      "Scaling Few-Shot CoT across a large, diverse dataset.",
+      "Improving the diversity and structure of CoT demonstrations.",
+      "Tasks where manual annotation is costly or non-existent."
+    ],
+    "strengths": [
+      "Eliminates the need for manual, time-consuming CoT demonstration creation.",
+      "Ensures the generated demonstrations are diverse by using clustering.",
+      "Often matches or exceeds the performance of manually crafted CoT."
+    ],
+    "weaknesses": [
+      "Requires a dataset of questions and computational resources for clustering and generation.",
+      "The quality of the generated CoT depends on the initial Zero-Shot CoT performance.",
+      "Still requires two main stages: clustering and CoT generation."
+    ],
+    "example_structure": "(System uses a clustering/sampling process to generate 3 diverse examples)\nExample 1: Q: [Q1]. A: [Generated CoT].\nExample 2: Q: [Q2]. A: [Generated CoT].\nExample 3: Q: [Q3]. A: [Generated CoT].\n[Question to be solved]"
+  },
+  {
+    "name": "Tabular Chain-of-Thought (Tab-CoT)",
+    "principle": "Structures the intermediate reasoning steps or the final output in a table format, encouraging the model to think in a structured, organized manner.",
+    "use_cases": [
+      "Information extraction and structured data tasks.",
+      "Comparing multiple options or entities based on criteria.",
+      "Generating organized and easily readable reasoning steps.",
+      "Tasks requiring precise, column-aligned data output."
+    ],
+    "strengths": [
+      "Imposes a clear structure on the output, improving readability and organization.",
+      "Encourages more systematic and less meandering reasoning.",
+      "Excellent for tasks requiring the model to track multiple variables."
+    ],
+    "weaknesses": [
+      "Not suitable for highly creative or free-form text generation.",
+      "The model may struggle to maintain a perfect table format.",
+      "Can add unnecessary complexity to simple problems."
+    ],
+    "example_structure": "Question: [Question]\nThink step by step and present your reasoning in the following Markdown table format:\n| Step | Action/Reason | Result |\n|---|---|---|\n| 1 | [Step 1] | [Result 1] |\n| 2 | [Step 2] | [Result 2] |\nFinal Answer: [Final Answer]"
+  },
+  {
+    "name": "Memory-of-Thought (MoT)",
+    "principle": "A method where the model generates a sequence of thoughts and uses a memory mechanism (e.g., self-attention over previous thoughts) to guide the generation of the *next* thought.",
+    "use_cases": [
+      "Extended, multi-turn dialogue or complex narrative generation.",
+      "Long-term planning and sequential decision-making tasks.",
+      "Improving coherence and consistency over a long sequence of generations.",
+      "Tasks requiring cumulative knowledge or facts from earlier steps."
+    ],
+    "strengths": [
+      "Significantly improves long-term coherence and reasoning ability.",
+      "Addresses the problem of context forgetting over long reasoning chains.",
+      "Allows the model to dynamically prioritize past relevant thoughts."
+    ],
+    "weaknesses": [
+      "An architectural approach that is not purely a prompting technique.",
+      "Increases computational overhead due to the memory/attention mechanism.",
+      "Still susceptible to early errors in the thought sequence."
+    ],
+    "example_structure": "(This is an architectural approach, but for prompting, it's simulated by:)\n'Memory: [List of all previous thoughts]\nNext Thought: [New thought based on memory and problem state]\nFinal Answer: [Answer]'"
+  },
+  {
+    "name": "Active Prompting",
+    "principle": "Selectively annotating the most uncertain or 'hardest' questions from a pool of unlabeled data for use as CoT demonstrations, minimizing human annotation effort.",
+    "use_cases": [
+      "Optimizing Few-Shot CoT with limited human annotation budget.",
+      "Improving performance on the most challenging sub-tasks.",
+      "Boosting accuracy for tasks where model uncertainty is high.",
+      "When a large unlabeled dataset is available for sampling."
+    ],
+    "strengths": [
+      "Significantly reduces the human annotation required compared to full annotation.",
+      "Focuses learning on the model's weak spots, maximizing impact.",
+      "Consistently outperforms random or simple CoT selection methods."
+    ],
+    "weaknesses": [
+      "Requires a method to measure model uncertainty (e.g., disagreement over multiple runs).",
+      "Still requires some level of human annotation.",
+      "Adds a computational layer for uncertainty measurement and selection."
+    ],
+    "example_structure": "(Process: Identify hard examples and manually annotate their CoT.)\n'Examples: [Annotated Hard Example 1 (Q, CoT, A)] [Annotated Hard Example 2 (Q, CoT, A)]...\nQuestion: [New Question]'"
+  },
+  {
+    "name": "Analogical Prompting",
+    "principle": "Instructs the model to retrieve or generate similar example problems and their solutions before attempting to solve the new target problem.",
+    "use_cases": [
+      "Mathematical problem solving and physics questions.",
+      "Creative tasks where a new concept is built on a known one (analogy).",
+      "Generating personalized teaching or learning examples.",
+      "Tasks where a slight variation in a known problem is presented."
+    ],
+    "strengths": [
+      "Enhances problem-solving accuracy by leveraging pattern recognition.",
+      "More flexible than static Few-Shot CoT by using self-generated/retrieved analogies.",
+      "Encourages a deep understanding of the problem structure rather than just pattern matching."
+    ],
+    "weaknesses": [
+      "Adds overhead with the generation or retrieval of examples.",
+      "A poor analogy can lead the reasoning astray.",
+      "Relies on the model's ability to identify relevant and distinct similarities."
+    ],
+    "example_structure": "Question: [Problem]\nFirst, recall/generate a similar problem and its step-by-step solution: [Analogy].\nNow, solve the original problem by drawing an analogy from the example: [Solution]"
+  },
+  {
+    "name": "Complexity-Based Prompting",
+    "principle": "Uses a metric to measure the difficulty of a question and preferentially includes Chain-of-Thought demonstrations from the most complex or 'hardest' examples in the prompt.",
+    "use_cases": [
+      "Improving the model's ability to handle outlier, highly difficult problems.",
+      "Optimizing few-shot selection when all examples are correct but vary in complexity.",
+      "Mathematical and logical reasoning tasks with varied difficulty.",
+      "When a complexity metric (e.g., length of CoT) is easily quantifiable."
+    ],
+    "strengths": [
+      "Providing hard examples pushes the model to generalize better to all complexities.",
+      "Simple to implement if a complexity metric is available.",
+      "Improves performance more than selecting simple or random examples."
+    ],
+    "weaknesses": [
+      "Requires a robust and accurate metric for task complexity.",
+      "Focusing only on the hardest examples can sometimes hurt performance on simpler ones.",
+      "Requires pre-computation of the complexity scores for all potential examples."
+    ],
+    "example_structure": "(Process: Select examples with the longest/most complex CoT.)\n'Examples (sorted by complexity):\n[Hard Example 1 (Q, CoT, A)]... [Question]'"
+  },
+  {
+    "name": "Step-Back Prompting",
+    "principle": "Prompts the model to first extract a high-level, foundational principle or 'step-back' question from the original problem before generating the step-by-step solution.",
+    "use_cases": [
+      "Complex multi-step reasoning problems (e.g., math, science).",
+      "Tasks requiring abstract reasoning or generalization.",
+      "Avoiding getting lost in details by anchoring the solution to a core concept.",
+      "Critical thinking and analytical tasks."
+    ],
+    "strengths": [
+      "Improves abstract reasoning and generalization across diverse problems.",
+      "Helps the model simplify and generalize before solving.",
+      "Leads to more conceptually sound and robust solutions."
+    ],
+    "weaknesses": [
+      "Adds an initial abstraction step, increasing overall processing time.",
+      "Relies on the model's ability to correctly identify the core principle.",
+      "May be redundant for simple, direct questions."
+    ],
+    "example_structure": "Question: [Problem]\nStep-back question: What is the high-level principle behind this problem?\nStep-back answer: [High-level principle]\nFinal Answer (using the principle): [Step-by-step reasoning]."
+  },
+  {
+    "name": "Thread of Thought (ThoT)",
+    "principle": "A method that generates a series of concurrent, interconnected, and evolving 'thought threads' rather than a single linear or branched reasoning tree.",
+    "use_cases": [
+      "Complex planning and design tasks with multiple constraints.",
+      "Generating creative content requiring parallel lines of thinking (e.g., plot, character, setting).",
+      "Simulating collaborative brainstorming or multi-perspective analysis.",
+      "Decision-making that involves evaluating trade-offs across different criteria."
+    ],
+    "strengths": [
+      "Allows for concurrent exploration of multiple ideas/solutions.",
+      "Improves the depth and creativity of complex generations.",
+      "Better handles interdependencies and constraints between different parts of a problem."
+    ],
+    "weaknesses": [
+      "Significantly increases the complexity and token cost of the generation process.",
+      "The 'thoughts' need a mechanism to merge or synthesize at the end.",
+      "More of a conceptual/architectural approach than a simple prompt technique."
+    ],
+    "example_structure": "Thread 1 (Focus: [Topic 1]): [Thought 1a]. [Thought 1b]...\nThread 2 (Focus: [Topic 2]): [Thought 2a]. [Thought 2b]...\nSynthesis: [Synthesized final answer based on all threads]."
+  },
+  {
+    "name": "Universal Self-Consistency",
+    "principle": "An ensembling technique that extends Self-Consistency by combining the results from multiple diverse prompting strategies (e.g., CoT, Least-to-Most) and selecting the overall consensus answer.",
+    "use_cases": [
+      "Achieving the absolute highest possible accuracy on critical reasoning tasks.",
+      "Benchmarking and evaluating model performance across diverse methods.",
+      "Mitigating the limitations of any single reasoning technique.",
+      "When the budget allows for extensive computation."
+    ],
+    "strengths": [
+      "Achieves superior performance by leveraging the strengths of multiple methods.",
+      "Extremely robust against single-strategy failures.",
+      "A 'universal' approach that maximizes accuracy regardless of the optimal base prompt."
+    ],
+    "weaknesses": [
+      "Requires running the model multiple times for multiple different prompting strategies.",
+      "Highest computational cost and latency of any ensembling technique.",
+      "Requires expertise in implementing diverse base prompting methods."
+    ],
+    "example_structure": "1. Run CoT N times to get answers $A_{CoT}$.\n2. Run Least-to-Most N times to get answers $A_{LTM}$.\n3. Run Self-Ask N times to get answers $A_{SA}$.\n4. Final Answer: The most frequent answer across the union of all sets: $A_{CoT} cup A_{LTM} cup A_{SA}$"
+  },
+  {
+    "name": "Mixture of Reasoning Experts (MoRE)",
+    "principle": "Uses a router or selector module to dynamically choose the most appropriate pre-trained 'expert' reasoning style (e.g., mathematical, logical, common sense) for a given query.",
+    "use_cases": [
+      "Handling highly heterogeneous task distributions in a single system.",
+      "Optimizing efficiency by only using the necessary reasoning complexity.",
+      "Creating highly versatile and adaptive general reasoning systems.",
+      "Avoiding incorrect reasoning patterns for specific task types."
+    ],
+    "strengths": [
+      "Combines high accuracy with high efficiency by selecting the right tool for the job.",
+      "Significantly increases generalizability across diverse tasks.",
+      "Better management of complexity by compartmentalizing reasoning skills."
+    ],
+    "weaknesses": [
+      "Requires training or fine-tuning a 'router' component.",
+      "The router's decision is critical and any error propagates.",
+      "Less of a pure prompting technique and more of a system architecture."
+    ],
+    "example_structure": "(System chooses an expert style: Logic)\n'Use a pure logical reasoning approach, thinking step by step: [Question]'"
+  },
+  {
+    "name": "Max Mutual Information (MMI) Method",
+    "principle": "An optimization method that refines the initial prompt by maximizing the mutual information between the generated output and the input context, making the output more informative.",
+    "use_cases": [
+      "Generating highly informative and non-generic summaries or descriptions.",
+      "Optimizing prompts for tasks like information extraction and abstractive summarization.",
+      "Improving the signal-to-noise ratio in generated text.",
+      "Fine-tuning prompt structure for maximum output quality."
+    ],
+    "strengths": [
+      "Leads to more specific, dense, and relevant outputs.",
+      "Helps the model focus on the most salient information in the context.",
+      "A principled, information-theoretic way to improve prompt quality."
+    ],
+    "weaknesses": [
+      "Requires a computational process to calculate and optimize MMI.",
+      "Not a simple, one-shot prompt template technique.",
+      "Can sometimes lead to overly dense, hard-to-read text if not balanced."
+    ],
+    "example_structure": "(Process: Optimize the Instruction/Few-Shot part of the prompt)\n'Generate a concise, informative summary of the text, maximizing the mutual information with the source document: [Text to summarize]'"
+  },
+  {
+    "name": "Prompt Paraphrasing",
+    "principle": "Prompts are paraphrased or reformulated in different ways to probe the model's robustness and generate diverse reasoning paths for ensembling.",
+    "use_cases": [
+      "Generating diverse candidate answers for Self-Consistency voting.",
+      "Testing the sensitivity of a model to prompt phrasing.",
+      "Overcoming a model's 'stubbornness' to a specific input structure.",
+      "Ensuring the answer is not simply a memorized pattern from the prompt."
+    ],
+    "strengths": [
+      "A simple way to generate diversity without complex architectural changes.",
+      "Improves robustness against subtle linguistic biases in the prompt.",
+      "Effective as a first step in lightweight ensembling methods."
+    ],
+    "weaknesses": [
+      "The paraphrases may not be diverse enough to yield significantly different outputs.",
+      "Adds a computational step (generation of paraphrases and multiple runs).",
+      "Less effective than methods that diversify the reasoning style itself."
+    ],
+    "example_structure": "1. Paraphrase 'What is the capital of France?' into 3 diverse questions.\n2. Answer each question separately.\n3. Final Answer: The answer that is consistent across all paraphrases."
+  },
+  {
+    "name": "DiVeRSe (Diverse Verifier on Reasoning Step)",
+    "principle": "Generates diverse reasoning paths, uses a verifier to score the correctness of *each step* in the path, and aggregates the results through a weighted voting scheme.",
+    "use_cases": [
+      "Tasks where early errors propagate quickly (e.g., math, logic).",
+      "Improving the reliability of Chain-of-Thought in high-stakes scenarios.",
+      "Complex reasoning problems that benefit from fine-grained step-level verification.",
+      "Benchmarking the intermediate reasoning quality of LLMs."
+    ],
+    "strengths": [
+      "Verifying each step is much more effective than verifying the final answer alone.",
+      "Significantly boosts accuracy on reasoning benchmarks by filtering errors early.",
+      "Combines diversity (generation) with a strong, fine-grained verifier."
+    ],
+    "weaknesses": [
+      "Requires a separate 'verifier' component, increasing system complexity.",
+      "The model must be run multiple times to generate diverse paths.",
+      "High computational cost due to the step-aware verification and multiple runs."
+    ],
+    "example_structure": "1. Generate 5 diverse CoT paths. 2. For each path, a verifier scores each step as correct/incorrect. 3. Final Answer: The one resulting from the path with the highest total verified step-correctness score."
+  },
+  {
+    "name": "Universal Self-Adaptive Prompting (USP)",
+    "principle": "A method that dynamically selects or constructs the optimal prompt for a given query by evaluating a pool of candidates based on a self-defined, task-agnostic scoring function.",
+    "use_cases": [
+      "When the optimal prompt structure is unknown or varies by query.",
+      "Creating a highly flexible and adaptable prompting system.",
+      "Optimizing performance without task-specific human effort.",
+      "Meta-learning the best way to prompt for a problem category."
+    ],
+    "strengths": [
+      "Eliminates the need for manual prompt engineering for new tasks.",
+      "The system is highly adaptive, selecting the best prompt for each input.",
+      "Can significantly outperform static, manually-chosen prompts."
+    ],
+    "weaknesses": [
+      "Requires a pool of candidate prompts to choose from or a mechanism to generate them.",
+      "Adds an initial overhead to select the optimal prompt.",
+      "The self-adaptive score must be reliable and correlated with true correctness."
+    ],
+    "example_structure": "(Process: System runs the query with 5 candidate prompts, scores the internal consistency/coherence of the results, and selects the best prompt's output as the answer.)"
+  },
+  {
+    "name": "Consistency-based Self-adaptive Prompting (COSP)",
+    "principle": "In a zero-shot setting, the model generates a pool of rationales and uses the self-consistency score of the answers to select the most reliable question-reasoning pairs for in-context learning.",
+    "use_cases": [
+      "Generating high-quality CoT demonstrations without any human labeling.",
+      "Boosting reasoning in a zero-shot environment where few-shot is unavailable.",
+      "Tasks where correctness is highly correlated with the consistency of the answer.",
+      "Overcoming the limitations of basic Zero-Shot CoT."
+    ],
+    "strengths": [
+      "Automatically creates effective few-shot demonstrations in a zero-shot environment.",
+      "Leverages the power of self-consistency for internal quality control.",
+      "Substantially reduces the need for human intervention or external data."
+    ],
+    "weaknesses": [
+      "Relies on the initial Zero-Shot CoT to generate a good pool of rationales.",
+      "If the initial pool is mostly incorrect, the selection process can be misleading.",
+      "Requires multiple initial runs to establish the consistency score for selection."
+    ],
+    "example_structure": "Phase 1: Generate N Zero-Shot CoT answers; select the most consistent ones.\nPhase 2: Use the consistent Q-CoT-A pairs as Few-Shot examples to solve the final query."
+  },
+  {
+    "name": "Multi-Chain Reasoning (MCR)",
+    "principle": "An approach where multiple distinct reasoning chains are generated and explicitly combined or synthesized by the model to form a more complete final answer.",
+    "use_cases": [
+      "Tasks requiring the integration of multiple distinct perspectives or arguments.",
+      "Complex creative or analytical tasks that benefit from synthesis.",
+      "Improving the completeness of a generated solution.",
+      "When multiple intermediate conclusions need to be woven together."
+    ],
+    "strengths": [
+      "Leads to more comprehensive and synthesized final outputs.",
+      "Forces the model to explicitly integrate and reconcile different reasoning paths.",
+      "Improves the depth of analysis by exploring multiple angles."
+    ],
+    "weaknesses": [
+      "Increases complexity and token cost due to multiple initial chains and a final synthesis step.",
+      "Synthesis step can be a new source of error or bias.",
+      "Less a general accuracy booster and more a completeness/synthesis booster."
+    ],
+    "example_structure": "1. Reasoning Chain A (Focus: [Topic A]): [CoT A].\n2. Reasoning Chain B (Focus: [Topic B]): [CoT B].\n3. Synthesize the final answer by combining and reconciling the conclusions of Chain A and Chain B."
+  },
+  {
+    "name": "Self-Calibration",
+    "principle": "The model is prompted to first generate a response and then, based on a self-assessment, adjust its confidence or probability of correctness for that response.",
+    "use_cases": [
+      "Risk assessment and decision-making systems.",
+      "Tasks where confidence scoring is as important as the answer itself.",
+      "Identifying low-confidence outputs for human review.",
+      "Improving the reliability of large-scale automated systems."
+    ],
+    "strengths": [
+      "Makes the model's output more transparent by providing a confidence score.",
+      "Can significantly improve the reliability of the system as a whole.",
+      "Helps separate 'hard-to-answer' questions from 'model errors'."
+    ],
+    "weaknesses": [
+      "The model's self-assessed confidence is not always reliable.",
+      "Adds an extra generation step for the calibration score.",
+      "More of an evaluation tool than a reasoning improvement technique."
+    ],
+    "example_structure": "1. Answer the question: [Question]. Final Answer: [Answer].\n2. On a scale of 0 to 100, how confident are you in this answer, and why? Confidence Score: [Score] Reason: [Explanation]."
+  },
+  {
+    "name": "Chain of Density (CoD)",
+    "principle": "An iterative summarization technique that refines a summary by identifying missing entities and integrating them, while maintaining a fixed length through fusion and compression.",
+    "use_cases": [
+      "Generating concise, yet information-rich, abstractive summaries.",
+      "Tasks where a high density of entities per token is desired.",
+      "Iterative refinement of text under a strict length constraint.",
+      "News summarization and factual information compression."
+    ],
+    "strengths": [
+      "Creates summaries that are much denser in information than standard methods.",
+      "Allows for fine-grained control over the output length.",
+      "The iterative process forces abstraction and synthesis of content."
+    ],
+    "weaknesses": [
+      "Requires multiple iterative prompts, increasing cost and latency.",
+      "The iterative process can sometimes distort the original meaning.",
+      "Less suitable for creative or descriptive content, focused on entities."
+    ],
+    "example_structure": "Task: Refine the previous summary by identifying 3 missing entities and integrating them, keeping the length exactly [X] words. New Summary: [New Summary]"
+  },
+  {
+    "name": "Chain-of-Verification (CoVe)",
+    "principle": "The model first generates a preliminary answer, then forms a list of verification questions about its own answer, validates these questions, and revises the answer accordingly.",
+    "use_cases": [
+      "Improving the factual accuracy of LLM outputs (reducing hallucination).",
+      "Knowledge-intensive tasks requiring high fidelity to facts.",
+      "Systematic self-correction and fact-checking.",
+      "Generating transparent, verifiable answers."
+    ],
+    "strengths": [
+      "Significantly improves factual correctness and reduces hallucination.",
+      "The step-by-step verification process is highly transparent.",
+      "More effective than single-step self-correction by breaking down verification."
+    ],
+    "weaknesses": [
+      "Requires multiple generation steps, increasing cost and latency.",
+      "The model's self-generated verification questions may still be flawed.",
+      "Validation against external sources requires a RAG/search system."
+    ],
+    "example_structure": "1. Generate Initial Answer: [Answer]\n2. Generate Verification Questions: [Q1], [Q2], [Q3]\n3. Answer Verification Questions (e.g., against search results):\n4. Generate Final Answer: [Revised Answer based on verification]"
+  },
+  {
+    "name": "Self-Refine",
+    "principle": "An iterative process where the model is prompted to generate an output, then critically assess its quality against a set of criteria, and revise the output until it meets the standard.",
+    "use_cases": [
+      "Generating high-quality code, essays, or complex text drafts.",
+      "Iterative improvement of creative or technical outputs.",
+      "Tasks where a defined set of quality criteria is available.",
+      "When the highest possible quality is required."
+    ],
+    "strengths": [
+      "Leads to significantly higher quality and more refined outputs.",
+      "Mimics a human editing/revision process.",
+      "Can adapt to a wide range of quality criteria."
+    ],
+    "weaknesses": [
+      "Requires multiple back-and-forth prompts (turns), significantly increasing latency and cost.",
+      "The model's 'critic' capability can be inconsistent or biased.",
+      "May get stuck in a loop if the revision criteria are poorly defined."
+    ],
+    "example_structure": "1. Initial Draft: [Draft]\n2. Critique: 'Critically review the draft for [Criterion 1] and [Criterion 2].'\n3. Revision: 'Revise the draft based on your critique.' (Repeat until criteria met)"
+  },
+  {
+    "name": "Cumulative Reasoning",
+    "principle": "Decomposes a problem into sub-tasks and incrementally builds a solution by cumulatively accumulating and verifying intermediate reasoning steps, often stored in a knowledge graph or structure.",
+    "use_cases": [
+      "Complex logical inference tasks (e.g., theorem proving, FOLIO).",
+      "Multi-step, high-stakes problem-solving (e.g., difficult math problems).",
+      "Tasks requiring the explicit tracking and verification of a growing knowledge base.",
+      "Simulating human-like iterative and cumulative thought processes."
+    ],
+    "strengths": [
+      "Enhances problem-solving by building upon a verified, growing knowledge base.",
+      "More flexible and robust than linear Chain-of-Thought.",
+      "Achieves superior accuracy on demanding logical and mathematical benchmarks."
+    ],
+    "weaknesses": [
+      "Requires a structured framework to manage and verify the cumulative knowledge (DAG).",
+      "Any error in a validated intermediate step is propagated and compounded.",
+      "High computational complexity due to iterative verification and storage."
+    ],
+    "example_structure": "1. Initial Premise: [Premise]\n2. Reasoning Step: 'Combine [Previous Steps] to deduce [New Fact].' (Verification)\n3. Cumulative Knowledge: [List of all verified facts]\n4. Final Conclusion: [Final Answer based on cumulative knowledge]."
+  },
+  {
+    "name": "Reversing Chain-of-Thought (RCoT)",
+    "principle": "The model is prompted to solve a problem by generating the reasoning steps in reverse order, starting from the assumed final answer and working backward to the initial premise.",
+    "use_cases": [
+      "Solving mathematical or logical problems that are naturally reversible.",
+      "As a form of internal consistency check on a forward-CoT solution.",
+      "Tasks where the goal state is well-defined but the path is not.",
+      "Generating explanations for an already known final result."
+    ],
+    "strengths": [
+      "Offers an alternative perspective, which can uncover flaws in the forward reasoning.",
+      "Useful for verification when combined with standard CoT.",
+      "Can be a more direct way to solve certain backward-chaining problems."
+    ],
+    "weaknesses": [
+      "Relies on the model first having a good guess at the correct final answer.",
+      "Not all problems are easily reversible or amenable to backward reasoning.",
+      "Adds an extra, complex generation step (the reverse chain)."
+    ],
+    "example_structure": "Question: [Question]. Let's assume the answer is [Hypothesized Answer]. Now, work backward step by step to prove this answer is correct from the original question/premises."
+  },
+  {
+    "name": "Self-Verification",
+    "principle": "After generating an answer and a reasoning path, the model is explicitly prompted to check for common mistakes, inconsistencies, or unverified claims in its own output.",
+    "use_cases": [
+      "Improving the robustness and accuracy of standard CoT outputs.",
+      "Final check on high-stakes information before deployment.",
+      "Reducing simple, but critical, arithmetic or logical errors.",
+      "As a simple, one-shot alternative to full CoVe."
+    ],
+    "strengths": [
+      "A simple, low-cost way to add a layer of self-correction.",
+      "Effective at catching easy-to-spot errors in the reasoning or math.",
+      "Does not require a separate verifier component."
+    ],
+    "weaknesses": [
+      "The model may fail to spot its own subtle errors (confirmation bias).",
+      "Less rigorous than step-by-step verification (CoVe).",
+      "Adds one extra generation step and its associated cost."
+    ],
+    "example_structure": "1. Initial Answer with CoT: [CoT] Final Answer: [A]\n2. Self-Verification: 'Review the steps above for any calculation errors or logical inconsistencies. If found, correct the error and revise the final answer.'\nCorrected Final Answer: [Revised A]"
+  },
+  {
+    "name": "Chain-of-Logic",
+    "principle": "A variation of CoT that specifically enforces a rigorous, logical deductive structure (e.g., 'If A, then B. A is true. Therefore, B is true.') in its intermediate steps.",
+    "use_cases": [
+      "Formal logical deduction and inference problems.",
+      "Generating proofs or arguments with high internal consistency.",
+      "Tasks requiring explicit adherence to a set of rules or axioms.",
+      "Improving the mathematical rigor of reasoning steps."
+    ],
+    "strengths": [
+      "Greatly improves the rigor and internal consistency of the reasoning.",
+      "Reduces the chances of using informal, ambiguous reasoning.",
+      "More robust for symbolic and formal logic tasks."
+    ],
+    "weaknesses": [
+      "The rigid structure can be overly constrained for free-form or creative tasks.",
+      "May require a deeper understanding of formal logic from the model.",
+      "Output can be verbose and less readable for a general audience."
+    ],
+    "example_structure": "Premise 1: [Fact 1]. Premise 2: [Fact 2].\nLogical Step 1: If [P1] and [P2] are true, then [Conclusion 1] must be true.\nLogical Step 2: Since [Conclusion 1] is true, it follows that [Conclusion 2] is true.\nFinal Answer: [Conclusion 2]"
+  },
+  {
+    "name": "Decomposed Prompting",
+    "principle": "Breaks down a complex problem into simpler sub-tasks, which are then solved sequentially or independently, and finally synthesized for the complete answer.",
+    "use_cases": [
+      "Complex multi-step problems that are too large for a single context window.",
+      "Planning and executing a complex workflow (e.g., coding project).",
+      "Tasks where different sub-tasks require different tools or modules.",
+      "Creating highly structured and manageable solutions."
+    ],
+    "strengths": [
+      "Effectively manages complexity and avoids context overload.",
+      "Can assign specific 'handlers' (e.g., a function, a separate prompt) to each sub-task.",
+      "Highly flexible and robust against single-point failure."
+    ],
+    "weaknesses": [
+      "Requires an effective initial decomposition step, which can be hard.",
+      "Final synthesis of sub-results can introduce errors.",
+      "Increases the total number of interactions/prompts required."
+    ],
+    "example_structure": "Decomposition: 'Break down [Question] into 3 distinct sub-tasks: [T1], [T2], [T3].'\nTask 1 Solution: [Solution to T1]\nTask 2 Solution: [Solution to T2]\nSynthesis: 'Combine the solutions to T1, T2, and T3 to form the final answer.'"
+  },
+  {
+    "name": "Plan-and-Solve Prompting",
+    "principle": "Introduces an explicit intermediate 'planning' step where the model outlines a high-level strategy *before* attempting the detailed step-by-step solution.",
+    "use_cases": [
+      "Avoiding missing steps and calculation errors in Zero-Shot CoT.",
+      "Complex planning and strategic tasks (e.g., project management).",
+      "Providing a framework for the subsequent CoT steps.",
+      "Improving the overall coherence and completeness of the final solution."
+    ],
+    "strengths": [
+      "The planning step acts as an internal blueprint, greatly improving consistency.",
+      "Reduces the risk of 'missing step' errors common in CoT.",
+      "Leads to more logical and structured reasoning paths."
+    ],
+    "weaknesses": [
+      "Adds an extra, distinct step to the process, increasing latency.",
+      "A flawed plan will lead the entire solution astray.",
+      "Less effective for simple, direct questions that don't need a plan."
+    ],
+    "example_structure": "1. Plan: 'First, I will create a plan to solve this problem. My plan is: [High-Level Steps]'\n2. Solve: 'Now, execute the plan step by step.' [Detailed Execution]\nFinal Answer: [Final Answer]"
+  },
+  {
+    "name": "Program of Thoughts",
+    "principle": "Encourages the model to generate a formal program or code that outlines the reasoning logic, which can then be executed by a code interpreter to get a precise, verifiable result.",
+    "use_cases": [
+      "Complex arithmetic, numerical, and symbolic reasoning.",
+      "Tasks requiring precise, deterministic computation.",
+      "Automating complex data processing or algorithmic steps.",
+      "Improving the rigor and verifiability of the solution."
+    ],
+    "strengths": [
+      "Eliminates calculation errors by offloading math to an interpreter.",
+      "The generated code is a precise, unambiguous representation of the logic.",
+      "Achieves state-of-the-art results on math and logic benchmarks."
+    ],
+    "weaknesses": [
+      "Requires an external, reliable code execution environment (interpreter).",
+      "Not applicable for creative, abstract, or non-algorithmic tasks.",
+      "The generated code may still contain logical errors."
+    ],
+    "example_structure": "Question: [Mathematical Problem]\nProgram:\n```python\n# [Code to solve the problem]\nprint(final_result)\n```\nExecution Output: [Result]\nFinal Answer: [Result]"
+  },
+  {
+    "name": "Tree of Thoughts (ToT)",
+    "principle": "Generates and explores multiple coherent reasoning paths ('thoughts') in parallel, structurally organized as a tree, and uses a self-evaluation process to choose the most promising paths.",
+    "use_cases": [
+      "Strategic decision-making and planning (e.g., chess, Go).",
+      "Complex creative generation with multiple branching possibilities (e.g., story plotting).",
+      "Solving problems that require significant lookahead and back-tracking.",
+      "Tasks requiring exploration of diverse intermediate states."
+    ],
+    "strengths": [
+      "Allows for systematic exploration of possibilities, leading to better solutions.",
+      "More powerful than linear CoT by supporting back-tracking and state evaluation.",
+      "Mimics a complex, non-linear human problem-solving process."
+    ],
+    "weaknesses": [
+      "Requires a complex search algorithm and state-evaluation mechanism.",
+      "Highest computational cost due to generating and evaluating multiple branches.",
+      "The system complexity is significantly higher than linear CoT."
+    ],
+    "example_structure": "Thought 1 (Initial idea):\n  - State 1.1: [Self-evaluation score]\n  - State 1.2: [Self-evaluation score]\nThought 2 (Branching from 1.1):\n  - State 2.1: [Self-evaluation score]...\nFinal Answer: The result from the path with the highest final evaluation score."
+  },
+  {
+    "name": "Chain of Code (CoC)",
+    "principle": "Similar to Program of Thoughts, but the model also 'simulates' the code interpreter's output for non-executable or semantic parts of the code/pseudocode, combining computation with semantic reasoning.",
+    "use_cases": [
+      "Reasoning tasks that mix logic, arithmetic, and semantic understanding.",
+      "Benchmarking the model's ability to 'think in code' and predict execution.",
+      "When a problem is best solved by a combination of algorithmic steps and human-like judgment.",
+      "Complex reasoning problems that benefit from formal structure."
+    ],
+    "strengths": [
+      "Broadens the scope of code-driven reasoning beyond pure math/logic.",
+      "Combines the rigor of code with the flexibility of semantic reasoning.",
+      "Outperforms standard CoT on diverse benchmarks like BIG-Bench Hard."
+    ],
+    "weaknesses": [
+      "Requires a mechanism for the model to simulate code execution reliably.",
+      "Still requires generating and processing code/pseudocode.",
+      "Not suitable for purely abstract or opinion-based questions."
+    ],
+    "example_structure": "Question: [Complex mixed problem]\nCode/Pseudocode:\n```python\n# [Code with some semantic elements]\nprint(semantic_result)\n```\nSimulated Output: [Model's generated output for the code]\nFinal Answer: [Final Answer]"
+  },
+  {
+    "name": "Duty-Distinct Chain-of-Thought (DDCoT)",
+    "principle": "Divides the reasoning responsibility into distinct duties (e.g., reasoning and recognition) and integrates specialized multimodal capabilities (e.g., visual recognition) into the thought process.",
+    "use_cases": [
+      "Multimodal reasoning tasks (combining image, audio, and text).",
+      "Complex analysis requiring both factual deduction and sensory input interpretation.",
+      "Improving explainability in multimodal AI systems.",
+      "Tasks that benefit from 'critical thinking' through negative-space prompting."
+    ],
+    "strengths": [
+      "Effectively extends CoT to the multimodal domain.",
+      "Improves the reasoning abilities of language models in zero-shot settings.",
+      "Enhances generalizability and explainability for multimodal inputs."
+    ],
+    "weaknesses": [
+      "Requires an integrated multimodal model and specialized 'recognition' components.",
+      "Highly complex system architecture compared to text-only CoT.",
+      "The 'duty-distinct' nature adds complexity to the prompt structure."
+    ],
+    "example_structure": "Input: [Image] and [Question]\nRecognition Duty: 'Analyze the image and report the 3 key objects/states: [Report]'\nReasoning Duty: 'Using the recognition report, think step by step to answer the question: [CoT]'\nFinal Answer: [Final Answer]"
+  },
+  {
+    "name": "Faithful Chain-of-Thought",
+    "principle": "A technique to ensure that the intermediate reasoning steps generated by the model are directly and explicitly tied to the final answer, ensuring alignment.",
+    "use_cases": [
+      "High-stakes tasks where the reasoning must justify the conclusion (e.g., legal, medical).",
+      "Reducing the common problem of correct answers having incorrect CoT steps.",
+      "Improving the interpretability and trustworthiness of the model's output.",
+      "Benchmarking the truthfulness of reasoning paths."
+    ],
+    "strengths": [
+      "Guarantees that the final answer follows from the stated reasoning (internal consistency).",
+      "Increases the trustworthiness and accountability of the CoT process.",
+      "Helps identify when a model 'guesses' the correct answer."
+    ],
+    "weaknesses": [
+      "May require a manual or automated check to enforce faithfulness.",
+      "Can constrain the model, potentially leading to a correct but less common reasoning path being excluded.",
+      "A faulty but consistent reasoning path will be deemed 'faithful' but still wrong."
+    ],
+    "example_structure": "Question: [Question]\nReasoning: [CoT steps]. *The final answer must be a direct logical consequence of the final step.*\nFinal Answer: [Answer]"
+  },
+  {
+    "name": "Recursion of Thought",
+    "principle": "Generates a reasoning path (CoT) and, if the model detects a failure or inconsistency, it recursively re-prompts itself with the failure point to generate a corrected, deeper reasoning path.",
+    "use_cases": [
+      "Improving robustness and self-correction in CoT without external verification.",
+      "Solving exceptionally complex problems that require deep iterative thinking.",
+      "Simulating human-like realization and correction of errors.",
+      "Tasks where a simple linear CoT is insufficient."
+    ],
+    "strengths": [
+      "Enables the model to detect and correct its own reasoning flaws.",
+      "Achieves higher accuracy on hard reasoning tasks than simple CoT.",
+      "The recursive nature allows for arbitrarily deep self-correction."
+    ],
+    "weaknesses": [
+      "High computational cost due to the recursive generation loop.",
+      "The model may fail to detect its own error, leading to an infinite or flawed loop.",
+      "Requires a robust mechanism for detecting reasoning failure."
+    ],
+    "example_structure": "Initial CoT: [CoT steps]. \nSelf-Correction: 'I detect an inconsistency in Step 2: [Error]. Re-start the thought process from the step before the error, focusing on the correction.'\nRecursive CoT: [Corrected CoT from error point]."
+  },
+  {
+    "name": "Skeleton-of-Thought",
+    "principle": "The model is first prompted to generate a high-level outline or 'skeleton' of the required output and then generates the content for each section in parallel or in a secondary step.",
+    "use_cases": [
+      "Generating structured content like essays, articles, or reports.",
+      "Improving generation speed by parallelizing the content creation phase.",
+      "Ensuring the overall structure and flow of a long document.",
+      "Tasks where a clear, hierarchical organization is necessary."
+    ],
+    "strengths": [
+      "Greatly improves the structure and organization of long-form output.",
+      "The initial skeleton generation is fast, allowing for quick feedback.",
+      "Enables parallel generation, potentially reducing overall latency (depending on implementation)."
+    ],
+    "weaknesses": [
+      "Requires two separate steps (skeleton and content generation).",
+      "A poor skeleton will lead to a poorly structured final output.",
+      "The final content generation still needs to adhere to the initial plan."
+    ],
+    "example_structure": "1. Skeleton: 'Generate a high-level outline for a report on [Topic], including 3 main sections and 2 sub-sections each.' [Outline]\n2. Content Generation: 'Now, write the full content for the report following this outline.'"
+  }
+]

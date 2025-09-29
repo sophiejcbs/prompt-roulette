@@ -1,0 +1,6 @@
+beautifulsoup4==4.14.2
+playwright==1.55.0
+streamlit
+python-dotenv
+langchain-google-genai
+langchain-core
